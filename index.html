@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Trigonometry Exercise</title>
+<style>
+  body {
+    font-family: system-ui, sans-serif;
+    margin: 0;
+    padding: 20px;
+    background: #fafafa;
+    color: #222;
+  }
+  h1 {
+    font-size: 1.4rem;
+    margin: 0 0 6px;
+  }
+  .hint {
+    font-size: 0.9rem;
+    color: #666;
+    margin: 0 0 12px;
+  }
+  .workspace {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  #plot-container {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 12px;
+    flex: 0 0 auto;
+  }
+  #tutorial-panel {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 14px 18px;
+    flex: 1 1 320px;
+    min-width: 280px;
+    max-width: 420px;
+    display: none;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+  #tutorial-panel.active { display: block; }
+  #tutorial-panel h2 {
+    font-size: 1.05rem;
+    margin: 0 0 8px;
+  }
+  #tutorial-panel h3 {
+    font-size: 0.92rem;
+    margin: 14px 0 4px;
+    color: #1565c0;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  #tutorial-panel p { margin: 4px 0; }
+  #tutorial-panel .formula {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    background: #f4f6f8;
+    padding: 4px 8px;
+    border-radius: 4px;
+    margin: 4px 0;
+  }
+  #tutorial-panel .result { color: #b8460e; font-weight: 600; }
+
+  #enlarged-panel {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 14px 18px;
+    flex: 0 0 auto;
+    display: none;
+  }
+  #enlarged-panel.active { display: block; }
+  #enlarged-panel h2 {
+    font-size: 1.05rem;
+    margin: 0 0 8px;
+  }
+  .enl-vertex-label { font-size: 16px; font-weight: 700; }
+  .enl-edge-label {
+    font-size: 14px; fill: #222; font-weight: 600;
+    paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round;
+  }
+  .enl-angle-label {
+    font-size: 13px; fill: #b8460e; font-weight: 600;
+    paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round;
+  }
+  .enl-edge-target {
+    stroke: transparent;
+    stroke-width: 22;
+    fill: none;
+    cursor: pointer;
+    pointer-events: stroke;
+  }
+  .enl-edge-target:hover { stroke: rgba(184, 70, 14, 0.30); }
+  .enl-angle-target {
+    fill: transparent;
+    stroke: none;
+    cursor: pointer;
+    pointer-events: fill;
+  }
+  .enl-angle-target:hover { fill: rgba(184, 70, 14, 0.18); }
+  .enl-vertex-label, .enl-edge-label, .enl-angle-label {
+    cursor: pointer;
+  }
+  #tutorial-panel .hint-msg {
+    background: #f4f6f8;
+    padding: 10px 12px;
+    border-radius: 4px;
+    color: #555;
+    font-style: italic;
+  }
+  .time-btn {
+    display: block;
+    margin: 12px auto 0;
+    padding: 8px 14px;
+    background: #fff3e0;
+    color: #b8460e;
+    border: 1px solid #ffb74d;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .time-btn:hover { background: #ffe0b2; }
+  #tutorial-panel .warn {
+    background: #fff8e1;
+    border-left: 3px solid #f9a825;
+    padding: 8px 10px;
+    color: #6b5400;
+  }
+  #tutorial-panel .illegal-banner {
+    background: #ffebee;
+    border-left: 3px solid #c62828;
+    border-radius: 4px;
+    padding: 10px 12px;
+    margin: 0 0 12px;
+    color: #6b1c1c;
+  }
+  #tutorial-panel .illegal-banner ul {
+    margin: 6px 0 0;
+    padding-left: 18px;
+  }
+  .mode-toggle {
+    display: inline-flex;
+    margin: 0 0 10px;
+  }
+  .mode-btn {
+    padding: 6px 14px;
+    border: 1px solid #ccc;
+    background: #fff;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-family: inherit;
+    color: #222;
+  }
+  .mode-btn:first-child { border-radius: 4px 0 0 4px; }
+  .mode-btn:last-child { border-radius: 0 4px 4px 0; border-left: none; }
+  .mode-btn.active {
+    background: #1565c0; color: #fff; border-color: #1565c0;
+  }
+  #course-panel {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 14px 18px;
+    flex: 1 1 320px;
+    min-width: 280px;
+    max-width: 460px;
+    display: none;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+  #course-panel.active { display: block; }
+  #course-panel h2 { font-size: 1.05rem; margin: 0 0 8px; }
+  #course-panel h3 {
+    font-size: 0.92rem;
+    margin: 14px 0 4px;
+    color: #1565c0;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  #course-panel .status {
+    background: #f4f6f8;
+    padding: 8px 10px;
+    border-radius: 4px;
+    margin: 6px 0;
+  }
+  #course-panel .message {
+    background: #fff8e1;
+    border-left: 3px solid #f9a825;
+    padding: 8px 10px;
+    color: #6b5400;
+    margin: 8px 0;
+    border-radius: 0 4px 4px 0;
+  }
+  #course-panel .complete {
+    background: #e8f5e9;
+    border-left: 3px solid #2e7d32;
+    padding: 10px 12px;
+    color: #1b5e20;
+    font-weight: 600;
+    margin: 8px 0;
+    border-radius: 0 4px 4px 0;
+  }
+  #course-panel ol.legs {
+    margin: 4px 0 0;
+    padding-left: 22px;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 0.86em;
+  }
+  #course-panel .total { margin: 8px 0 0; font-weight: 600; }
+  #course-panel .actions { margin-top: 12px; display: flex; gap: 8px; }
+  #course-panel button {
+    padding: 6px 12px;
+    border: 1px solid #ccc;
+    background: #fafafa;
+    cursor: pointer;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 0.9rem;
+  }
+  #course-panel button:hover:not([disabled]) { background: #f0f0f0; }
+  #course-panel button[disabled] { color: #aaa; cursor: not-allowed; }
+  #course-panel button.find-btn {
+    background: #f9a825;
+    color: #fff;
+    border-color: #f9a825;
+  }
+  #course-panel button.find-btn:hover:not([disabled]) {
+    background: #f57f17;
+  }
+  #course-panel .search-info {
+    background: #fffbe6;
+    border: 1px solid #ffe082;
+    border-radius: 4px;
+    padding: 10px 12px;
+    margin: 8px 0;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 0.88em;
+  }
+  #course-panel .search-info div { margin: 2px 0; }
+  #course-panel input[type=range] {
+    width: 100%;
+    vertical-align: middle;
+  }
+  #course-panel .speed-label {
+    font-size: 0.85em;
+    color: #666;
+    display: block;
+    margin-bottom: 2px;
+  }
+  svg {
+    display: block;
+    touch-action: none;
+  }
+  .grid-line { stroke: #eee; stroke-width: 1; }
+  .axis-line { stroke: #888; stroke-width: 1.5; }
+  .tick-label { font-size: 10px; fill: #666; }
+  .point-label { font-size: 13px; font-weight: 600; }
+  .point-hit { cursor: grab; }
+  .point-hit:active { cursor: grabbing; }
+  #overlay { pointer-events: none; }
+  .edge-label {
+    font-size: 12px;
+    fill: #222;
+    paint-order: stroke;
+    stroke: #fff;
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .angle-label {
+    font-size: 11px;
+    fill: #b8460e;
+    paint-order: stroke;
+    stroke: #fff;
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .legend {
+    margin-top: 10px;
+    font-size: 0.9rem;
+  }
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    margin-right: 14px;
+  }
+  .legend .swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 5px;
+  }
+</style>
+</head>
+<body>
+  <h1>Points</h1>
+  <div class="mode-toggle">
+    <button class="mode-btn active" data-mode="practice">Practice</button>
+    <button class="mode-btn" data-mode="course">Course</button>
+  </div>
+  <p class="hint" id="hint">Click and drag from one point to another to draw a right triangle.</p>
+  <div class="workspace">
+    <div id="plot-container">
+      <svg id="plot" width="640" height="680"></svg>
+      <div class="legend">
+        <span><span class="swatch" style="background:#2e7d32"></span>start</span>
+        <span><span class="swatch" style="background:#1565c0"></span>flag</span>
+        <span><span class="swatch" style="background:#c62828"></span>end</span>
+      </div>
+    </div>
+    <aside id="tutorial-panel"></aside>
+    <aside id="enlarged-panel"></aside>
+    <aside id="course-panel"></aside>
+  </div>
+
+<script>
+const COLORS = { start: '#2e7d32', flag: '#1565c0', end: '#c62828' };
+const NS = 'http://www.w3.org/2000/svg';
+
+// Speed rules from knots.txt. Elevation is measured from the east-west axis;
+// quadrant comes from the signs of dx and dy. Rules are checked in order.
+const SPEED_RULES = [
+  { desc: '30°–45° northwest',                     knots: 27, match: (q, e) => q === 'NW' && e >= 30 && e <= 45 },
+  { desc: '46°–89° northwest',                     knots: 21, match: (q, e) => q === 'NW' && e >= 46 && e <= 89 },
+  { desc: '30°–45° northeast',                     knots: 18, match: (q, e) => q === 'NE' && e >= 30 && e <= 45 },
+  { desc: '46°–89° northeast',                     knots: 15, match: (q, e) => q === 'NE' && e >= 46 && e <= 89 },
+  { desc: 'less than 30° eastwardly or westwardly', knots: 7, match: (q, e) => e < 30 },
+];
+
+function getHeading(a, b) {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  if (dx === 0 && dy === 0) return null;
+  const elevation = Math.atan2(Math.abs(dy), Math.abs(dx)) * 180 / Math.PI;
+  let quadrant;
+  if (dx === 0)      quadrant = dy > 0 ? 'N' : 'S';
+  else if (dy === 0) quadrant = dx > 0 ? 'E' : 'W';
+  else if (dx > 0 && dy > 0) quadrant = 'NE';
+  else if (dx < 0 && dy > 0) quadrant = 'NW';
+  else if (dx < 0 && dy < 0) quadrant = 'SW';
+  else                       quadrant = 'SE';
+  return { dx, dy, elevation, quadrant };
+}
+
+function lookupSpeed(heading) {
+  for (const rule of SPEED_RULES) {
+    if (rule.match(heading.quadrant, heading.elevation)) return rule;
+  }
+  return null;
+}
+
+// Exercise rules: dy must be ≥ 0 (no sailing backward / south) and the
+// elevation from the x-axis must be ≤ 80° (i.e., at least 10° away from
+// due north). Returns null if legal, otherwise an array of violation tags.
+function checkLegality(a, b) {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const v = [];
+  if (dy < 0) v.push('backward');
+  const elevation = (dx === 0 && dy === 0)
+    ? 0
+    : Math.atan2(Math.abs(dy), Math.abs(dx)) * 180 / Math.PI;
+  if (elevation > 80) v.push('tooSteep');
+  return v.length ? v : null;
+}
+
+function illegalityHTML(a, b) {
+  const v = checkLegality(a, b);
+  if (!v) return '';
+  const items = [];
+  if (v.includes('backward')) {
+    items.push(`<li>Δy = ${b.y - a.y} &lt; 0, so this trip sails southward
+      (backward).</li>`);
+  }
+  if (v.includes('tooSteep')) {
+    const elev = (b.x - a.x === 0)
+      ? 90
+      : Math.atan2(Math.abs(b.y - a.y), Math.abs(b.x - a.x)) * 180 / Math.PI;
+    items.push(`<li>The angle with the x-axis is
+      ${elev.toFixed(1)}°, which exceeds the 80° maximum (each heading must
+      be at least 10° away from the y-axis).</li>`);
+  }
+  return `
+    <div class="illegal-banner">
+      <strong>⚠ This trip violates the exercise rules:</strong>
+      <ul>${items.join('')}</ul>
+    </div>
+  `;
+}
+
+function formatTime(hours) {
+  const totalSec = Math.round(hours * 3600);
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  if (h > 0) return `${h} h ${m} min ${s} s`;
+  if (m > 0) return `${m} min ${s} s`;
+  return `${s} s`;
+}
+
+let points = [];
+let pointLabels = [];
+let labelDefaults = [];
+let transform = null;
+let overlayGroup = null;
+let dragState = null;
+let mode = 'practice';
+let course = { path: [], hasEndpoint: false };
+let courseMessage = '';
+let search = null;
+
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+function parseCSV(text) {
+  const lines = text.trim().split(/\r?\n/);
+  const headers = lines[0].split(',');
+  return lines.slice(1).map(line => {
+    const cols = line.split(',');
+    const row = {};
+    headers.forEach((h, i) => row[h] = cols[i]);
+    row.x = Number(row.x);
+    row.y = Number(row.y);
+    return row;
+  });
+}
+
+function render(pts) {
+  points = pts;
+  const svg = document.getElementById('plot');
+  const W = +svg.getAttribute('width');
+  const H = +svg.getAttribute('height');
+  const pad = 30;
+
+  const xs = points.map(p => p.x);
+  const ys = points.map(p => p.y);
+  const xMin = Math.floor(Math.min(...xs)) - 1;
+  const xMax = Math.ceil(Math.max(...xs)) + 1;
+  const yMin = Math.floor(Math.min(...ys)) - 1;
+  const yMax = Math.ceil(Math.max(...ys)) + 1;
+
+  const sx = x => pad + (x - xMin) * (W - 2 * pad) / (xMax - xMin);
+  const sy = y => H - pad - (y - yMin) * (H - 2 * pad) / (yMax - yMin);
+  transform = { sx, sy };
+
+  for (let x = xMin; x <= xMax; x++) {
+    el('line', { x1: sx(x), y1: sy(yMin), x2: sx(x), y2: sy(yMax), class: 'grid-line' }, svg);
+  }
+  for (let y = yMin; y <= yMax; y++) {
+    el('line', { x1: sx(xMin), y1: sy(y), x2: sx(xMax), y2: sy(y), class: 'grid-line' }, svg);
+  }
+
+  el('line', { x1: sx(xMin), y1: sy(0), x2: sx(xMax), y2: sy(0), class: 'axis-line' }, svg);
+  el('line', { x1: sx(0), y1: sy(yMin), x2: sx(0), y2: sy(yMax), class: 'axis-line' }, svg);
+
+  for (let x = xMin; x <= xMax; x++) {
+    if (x === 0) continue;
+    el('text', { x: sx(x), y: sy(0) + 12, 'text-anchor': 'middle', class: 'tick-label' }, svg).textContent = x;
+  }
+  for (let y = yMin; y <= yMax; y++) {
+    if (y === 0) continue;
+    el('text', { x: sx(0) - 6, y: sy(y) + 3, 'text-anchor': 'end', class: 'tick-label' }, svg).textContent = y;
+  }
+
+  overlayGroup = el('g', { id: 'overlay' }, svg);
+
+  pointLabels = [];
+  labelDefaults = [];
+  points.forEach((p, i) => {
+    const color = COLORS[p.type] || '#555';
+    el('circle', { cx: sx(p.x), cy: sy(p.y), r: 4, fill: color }, svg);
+    const lx = sx(p.x) + 7, ly = sy(p.y) - 7;
+    const label = el('text', {
+      x: lx, y: ly,
+      'text-anchor': 'start',
+      class: 'point-label',
+      fill: color
+    }, svg);
+    label.textContent = p.label;
+    pointLabels.push(label);
+    labelDefaults.push({ x: lx, y: ly, anchor: 'start' });
+    const hit = el('circle', {
+      cx: sx(p.x), cy: sy(p.y), r: 12,
+      fill: 'transparent', class: 'point-hit'
+    }, svg);
+    hit.dataset.idx = i;
+  });
+
+  setupInteraction(svg);
+}
+
+function setupInteraction(svg) {
+  svg.addEventListener('pointerdown', e => {
+    if (!e.target.classList.contains('point-hit')) return;
+    e.preventDefault();
+    if (search) return;
+    const idx = +e.target.dataset.idx;
+
+    if (mode === 'course') {
+      attemptCourseMove(idx);
+      return;
+    }
+
+    clearOverlay();
+    const p = points[idx];
+    const x = transform.sx(p.x), y = transform.sy(p.y);
+    const preview = el('line', {
+      x1: x, y1: y, x2: x, y2: y,
+      stroke: '#999', 'stroke-width': 1.5, 'stroke-dasharray': '4,3',
+      class: 'drag-preview'
+    }, overlayGroup);
+    dragState = { startIdx: idx, preview };
+    svg.setPointerCapture(e.pointerId);
+  });
+
+  svg.addEventListener('pointermove', e => {
+    if (!dragState) return;
+    const { x, y } = svgPoint(svg, e);
+    dragState.preview.setAttribute('x2', x);
+    dragState.preview.setAttribute('y2', y);
+  });
+
+  const endDrag = e => {
+    if (!dragState) return;
+    const { x, y } = svgPoint(svg, e);
+    let nearest = -1, nd = Infinity;
+    points.forEach((p, i) => {
+      const d = Math.hypot(transform.sx(p.x) - x, transform.sy(p.y) - y);
+      if (d < nd) { nd = d; nearest = i; }
+    });
+    if (nd < 20 && nearest !== dragState.startIdx) {
+      drawSegmentAndTriangle(points[dragState.startIdx], points[nearest]);
+    } else {
+      clearOverlay();
+    }
+    dragState = null;
+  };
+  svg.addEventListener('pointerup', endDrag);
+  svg.addEventListener('pointercancel', () => {
+    if (mode === 'practice') clearOverlay();
+    dragState = null;
+  });
+}
+
+function svgPoint(svg, e) {
+  const rect = svg.getBoundingClientRect();
+  return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+}
+
+function clearOverlay() {
+  while (overlayGroup.firstChild) overlayGroup.removeChild(overlayGroup.firstChild);
+  pointLabels.forEach((label, i) => {
+    const d = labelDefaults[i];
+    label.setAttribute('x', d.x);
+    label.setAttribute('y', d.y);
+    label.setAttribute('text-anchor', d.anchor);
+  });
+  clearTutorial();
+}
+
+function clearTutorial() {
+  const panel = document.getElementById('tutorial-panel');
+  panel.classList.remove('active');
+  panel.innerHTML = '';
+  const enl = document.getElementById('enlarged-panel');
+  enl.classList.remove('active');
+  enl.innerHTML = '';
+}
+
+function sailingHTML(a, b) {
+  const heading = getHeading(a, b);
+  if (!heading) return '';
+  const rule = lookupSpeed(heading);
+  const distance = Math.hypot(b.x - a.x, b.y - a.y);
+  const A = esc(a.label), B = esc(b.label);
+  const absDx = Math.abs(heading.dx);
+  const absDy = Math.abs(heading.dy);
+  const qFull = { NE: 'northeast', NW: 'northwest', SE: 'southeast', SW: 'southwest',
+                  N: 'due north', S: 'due south', E: 'due east', W: 'due west' }[heading.quadrant];
+
+  let html = `
+    <h3>Heading</h3>
+    <p>Sailing from <b>${A}</b> to <b>${B}</b>, the change in position is:</p>
+    <p class="formula">Δx = ${b.x} − ${a.x} = ${heading.dx}</p>
+    <p class="formula">Δy = ${b.y} − ${a.y} = ${heading.dy}</p>
+    <p>The signs of Δx and Δy place the heading in the <b>${qFull}</b> direction,
+      and the angle above the east-west axis is:</p>
+    <p class="formula">arctan(|Δy| / |Δx|)
+      = arctan(${absDy} / ${absDx})
+      ≈ <span class="result">${heading.elevation.toFixed(1)}°</span></p>
+  `;
+
+  if (!rule) {
+    html += `
+      <h3>Speed</h3>
+      <p class="warn">No rule in the knots table matches a heading of
+        ${heading.elevation.toFixed(1)}° ${qFull}.
+        Try a different pair of points.</p>
+    `;
+    return html;
+  }
+
+  const hours = distance / rule.knots;
+  html += `
+    <h3>Speed</h3>
+    <p>Looking up this heading in the knots table, it matches the rule
+      <b>"${rule.desc}"</b>:</p>
+    <p class="formula">speed = <span class="result">${rule.knots} knots</span></p>
+
+    <h3>Time</h3>
+    <p>A knot is one nautical mile per hour, and the plot's units are nautical miles, so:</p>
+    <p class="formula">time = distance / speed
+      = ${distance.toFixed(2)} / ${rule.knots}
+      ≈ <span class="result">${hours.toFixed(3)} hours</span></p>
+    <p class="formula">≈ <span class="result">${formatTime(hours)}</span></p>
+  `;
+  return html;
+}
+
+function renderEnlargedTriangle(a, b) {
+  const panel = document.getElementById('enlarged-panel');
+  panel.innerHTML = '';
+
+  const dxMath = b.x - a.x;
+  const dyMath = b.y - a.y;
+  if (dxMath === 0 || dyMath === 0) return; // no triangle to enlarge
+
+  panel.classList.add('active');
+  const h = document.createElement('h2');
+  h.textContent = 'Triangle (enlarged)';
+  panel.appendChild(h);
+
+  const W = 320, H = 320, pad = 55;
+  const svg = el('svg', { width: W, height: H });
+  panel.appendChild(svg);
+
+  const horiz = Math.abs(dxMath);
+  const vert  = Math.abs(dyMath);
+  const scale = Math.min((W - 2 * pad) / horiz, (H - 2 * pad) / vert);
+  const triW = horiz * scale, triH = vert * scale;
+  const offX = (W - triW) / 2, offY = (H - triH) / 2;
+
+  const xMinMath = Math.min(a.x, b.x);
+  const yMinMath = Math.min(a.y, b.y);
+  const sx = mx => offX + (mx - xMinMath) * scale;
+  const sy = my => offY + triH - (my - yMinMath) * scale;
+
+  const A = { x: sx(a.x), y: sy(a.y) };
+  const B = { x: sx(b.x), y: sy(b.y) };
+  const C = { x: sx(b.x), y: sy(a.y) };
+
+  const illegal = checkLegality(a, b);
+  const stroke = illegal ? '#c62828' : '#333';
+  const fill = illegal ? 'rgba(198, 40, 40, 0.12)' : 'rgba(21, 101, 192, 0.10)';
+
+  el('path', {
+    d: `M ${A.x} ${A.y} L ${C.x} ${C.y} L ${B.x} ${B.y} Z`,
+    fill, stroke, 'stroke-width': 2.5
+  }, svg);
+
+  // Right angle marker
+  const sz = 14;
+  const hx = Math.sign(A.x - C.x);
+  const vy = Math.sign(B.y - C.y);
+  el('path', {
+    d: `M ${C.x + hx * sz} ${C.y} L ${C.x + hx * sz} ${C.y + vy * sz} L ${C.x} ${C.y + vy * sz}`,
+    fill: 'none', stroke: '#333', 'stroke-width': 1.5
+  }, svg);
+
+  const colorA = COLORS[a.type] || '#555';
+  const colorB = COLORS[b.type] || '#555';
+  el('circle', { cx: A.x, cy: A.y, r: 5, fill: colorA }, svg);
+  el('circle', { cx: B.x, cy: B.y, r: 5, fill: colorB }, svg);
+
+  const gx = (A.x + B.x + C.x) / 3;
+  const gy = (A.y + B.y + C.y) / 3;
+
+  const outward = (vx, vy, off) => {
+    const dx = vx - gx, dy = vy - gy;
+    const len = Math.hypot(dx, dy) || 1;
+    return { x: vx + (dx / len) * off, y: vy + (dy / len) * off };
+  };
+  const inward = (vx, vy, off) => {
+    const dx = gx - vx, dy = gy - vy;
+    const len = Math.hypot(dx, dy) || 1;
+    return { x: vx + (dx / len) * off, y: vy + (dy / len) * off };
+  };
+
+  // Vertex labels — outside triangle (not clickable; just identification)
+  const placeVertex = (V, label, color) => {
+    const p = outward(V.x, V.y, 20);
+    el('text', {
+      x: p.x, y: p.y + 5,
+      'text-anchor': 'middle',
+      class: 'enl-vertex-label',
+      fill: color, style: 'cursor: default'
+    }, svg).textContent = label;
+  };
+  placeVertex(A, a.label, colorA);
+  placeVertex(B, b.label, colorB);
+
+  // Edge labels — outside (opposite the third vertex), return element
+  const placeEdge = (P1, P2, text, opposite) => {
+    const mx = (P1.x + P2.x) / 2;
+    const my = (P1.y + P2.y) / 2;
+    const dx = P2.x - P1.x, dy = P2.y - P1.y;
+    const len = Math.hypot(dx, dy) || 1;
+    let nx = -dy / len, ny = dx / len;
+    if (nx * (opposite.x - mx) + ny * (opposite.y - my) > 0) { nx = -nx; ny = -ny; }
+    const off = 20;
+    const t = el('text', {
+      x: mx + nx * off, y: my + ny * off + 5,
+      'text-anchor': 'middle',
+      class: 'enl-edge-label'
+    }, svg);
+    t.textContent = text;
+    return t;
+  };
+  const hypLen = Math.hypot(dxMath, dyMath);
+  const horizLabel = placeEdge(A, C, formatLen(horiz), B);
+  const vertLabel  = placeEdge(C, B, formatLen(vert), A);
+  const hypLabel   = placeEdge(A, B, formatLen(hypLen), C);
+
+  // Angle labels — inside (toward centroid)
+  const alphaDeg = Math.atan2(vert, horiz) * 180 / Math.PI;
+  const placeAngle = (V, text) => {
+    const p = inward(V.x, V.y, 38);
+    const t = el('text', {
+      x: p.x, y: p.y + 5,
+      'text-anchor': 'middle',
+      class: 'enl-angle-label'
+    }, svg);
+    t.textContent = text;
+    return t;
+  };
+  const alphaLabel = placeAngle(A, formatAngle(alphaDeg));
+  const betaLabel  = placeAngle(B, formatAngle(90 - alphaDeg));
+
+  // Click targets — appended last so they sit on top
+  const select = name => () => renderTutorial(a, b, name);
+
+  const addEdgeTarget = (P1, P2, name) => {
+    const target = el('line', {
+      x1: P1.x, y1: P1.y, x2: P2.x, y2: P2.y,
+      class: 'enl-edge-target'
+    }, svg);
+    target.addEventListener('click', select(name));
+  };
+  addEdgeTarget(A, C, 'horiz');
+  addEdgeTarget(C, B, 'vert');
+  addEdgeTarget(A, B, 'hyp');
+
+  // Angle pie-slice click targets
+  const addAngleTarget = (V, end1, end2, name, radius = 45) => {
+    const a1 = Math.atan2(end1.y - V.y, end1.x - V.x);
+    const a2 = Math.atan2(end2.y - V.y, end2.x - V.x);
+    let delta = a2 - a1;
+    while (delta > Math.PI) delta -= 2 * Math.PI;
+    while (delta < -Math.PI) delta += 2 * Math.PI;
+    const segs = 16;
+    let d = `M ${V.x} ${V.y} L ${V.x + radius * Math.cos(a1)} ${V.y + radius * Math.sin(a1)}`;
+    for (let i = 1; i <= segs; i++) {
+      const ang = a1 + delta * (i / segs);
+      d += ` L ${V.x + radius * Math.cos(ang)} ${V.y + radius * Math.sin(ang)}`;
+    }
+    d += ' Z';
+    const target = el('path', { d, class: 'enl-angle-target' }, svg);
+    target.addEventListener('click', select(name));
+  };
+  addAngleTarget(A, C, B, 'alpha');
+  addAngleTarget(B, C, A, 'beta');
+  addAngleTarget(C, A, B, 'right', 22);
+
+  // Labels are clickable too, mapped to their item
+  const wireLabel = (label, name) => {
+    label.addEventListener('click', select(name));
+  };
+  wireLabel(horizLabel, 'horiz');
+  wireLabel(vertLabel, 'vert');
+  wireLabel(hypLabel, 'hyp');
+  wireLabel(alphaLabel, 'alpha');
+  wireLabel(betaLabel, 'beta');
+
+  // Direction-of-travel arrow on the hypotenuse (A → B), drawn over the
+  // click target with pointer-events: none so it doesn't steal clicks.
+  drawTravelArrow(svg, A, B);
+
+  // "How long?" button below the SVG
+  const btn = document.createElement('button');
+  btn.className = 'time-btn';
+  btn.textContent = '⏱ How long does this trip take?';
+  btn.addEventListener('click', () => renderTutorial(a, b, 'time'));
+  panel.appendChild(btn);
+}
+
+function drawTravelArrow(svg, A, B) {
+  const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2;
+  const dx = B.x - A.x, dy = B.y - A.y;
+  const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len, uy = dy / len;
+  const px = -uy, py = ux;
+  const shaft = 18, head = 7, wing = 5;
+  const tail = { x: mx - ux * shaft / 2, y: my - uy * shaft / 2 };
+  const tip  = { x: mx + ux * shaft / 2, y: my + uy * shaft / 2 };
+  const g = el('g', { style: 'pointer-events: none' }, svg);
+  el('line', {
+    x1: tail.x, y1: tail.y, x2: tip.x, y2: tip.y,
+    stroke: '#b8460e', 'stroke-width': 2.5, 'stroke-linecap': 'round'
+  }, g);
+  const lx = tip.x - ux * head + px * wing;
+  const ly = tip.y - uy * head + py * wing;
+  const rx = tip.x - ux * head - px * wing;
+  const ry = tip.y - uy * head - py * wing;
+  el('polygon', {
+    points: `${tip.x},${tip.y} ${lx},${ly} ${rx},${ry}`,
+    fill: '#b8460e'
+  }, g);
+}
+
+const esc = s => String(s).replace(/[&<>"]/g, c =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function renderTutorial(a, b, item) {
+  const panel = document.getElementById('tutorial-panel');
+  const A = esc(a.label), B = esc(b.label);
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const horiz = Math.abs(dx);
+  const vert  = Math.abs(dy);
+  const hyp   = Math.hypot(dx, dy);
+  const hypSq = horiz * horiz + vert * vert;
+  const alphaDeg = (dx === 0 || dy === 0) ? null : Math.atan2(vert, horiz) * 180 / Math.PI;
+
+  let html = `
+    <h2>Calculation</h2>
+    ${illegalityHTML(a, b)}
+    <h3>Endpoints</h3>
+    <p><b>${A}</b> = (${a.x}, ${a.y})</p>
+    <p><b>${B}</b> = (${b.x}, ${b.y})</p>
+  `;
+
+  if (dx === 0 || dy === 0) {
+    const isVert = dx === 0;
+    const coord = isVert ? 'y' : 'x';
+    const diff  = isVert ? (b.y - a.y) : (b.x - a.x);
+    const d     = isVert ? vert : horiz;
+    html += `
+      <h3>Distance</h3>
+      <p>The segment is ${isVert ? 'vertical' : 'horizontal'}, so the distance is the
+        absolute difference of the ${coord}-coordinates:</p>
+      <p class="formula">d = |${coord}<sub>${B}</sub> − ${coord}<sub>${A}</sub>|
+        = |${diff}| = <span class="result">${d}</span> nautical miles</p>
+    `;
+    html += sailingHTML(a, b);
+  } else if (!item) {
+    html += `
+      <p class="hint-msg">Click an edge or angle in the enlarged triangle on the
+        right to see how that value is calculated.</p>
+    `;
+  } else {
+    switch (item) {
+      case 'horiz':
+        html += `
+          <h3>Horizontal leg</h3>
+          <p>The horizontal leg is the absolute difference of the x-coordinates:</p>
+          <p class="formula">|x<sub>${B}</sub> − x<sub>${A}</sub>|
+            = |${b.x} − ${a.x}|
+            = <span class="result">${horiz}</span></p>
+        `;
+        break;
+      case 'vert':
+        html += `
+          <h3>Vertical leg</h3>
+          <p>The vertical leg is the absolute difference of the y-coordinates:</p>
+          <p class="formula">|y<sub>${B}</sub> − y<sub>${A}</sub>|
+            = |${b.y} − ${a.y}|
+            = <span class="result">${vert}</span></p>
+        `;
+        break;
+      case 'hyp':
+        html += `
+          <h3>Hypotenuse</h3>
+          <p>By the Pythagorean theorem, c² = a² + b², where a and b are the legs:</p>
+          <p class="formula">c = √(horiz² + vert²)</p>
+          <p class="formula">c = √(${horiz}² + ${vert}²)
+            = √(${horiz * horiz} + ${vert * vert})
+            = √${hypSq}
+            ≈ <span class="result">${hyp.toFixed(2)}</span></p>
+        `;
+        break;
+      case 'alpha':
+        html += `
+          <h3>Angle at <b>${A}</b></h3>
+          <p>The leg opposite this angle is the vertical leg; the adjacent leg is
+            the horizontal one:</p>
+          <p class="formula">tan(α) = opposite / adjacent = ${vert} / ${horiz}</p>
+          <p class="formula">α = arctan(${vert} / ${horiz})
+            ≈ <span class="result">${alphaDeg.toFixed(1)}°</span></p>
+        `;
+        break;
+      case 'beta':
+        html += `
+          <h3>Angle at <b>${B}</b></h3>
+          <p>The leg opposite this angle is the horizontal leg; the adjacent leg
+            is the vertical one:</p>
+          <p class="formula">tan(β) = opposite / adjacent = ${horiz} / ${vert}</p>
+          <p class="formula">β = arctan(${horiz} / ${vert})
+            ≈ <span class="result">${(90 - alphaDeg).toFixed(1)}°</span></p>
+        `;
+        break;
+      case 'right':
+        html += `
+          <h3>Right angle</h3>
+          <p>This corner is a right angle by construction — the two legs are drawn
+            along the coordinate axes, which are perpendicular:</p>
+          <p class="formula"><span class="result">90°</span></p>
+        `;
+        break;
+      case 'time':
+        html += sailingHTML(a, b);
+        break;
+    }
+  }
+
+  panel.innerHTML = html;
+  panel.classList.add('active');
+}
+
+function repositionLabel(idx, vx, vy, gx, gy) {
+  const label = pointLabels[idx];
+  if (!label) return;
+  const dx = vx - gx, dy = vy - gy;
+  const len = Math.hypot(dx, dy) || 1;
+  const off = 16;
+  label.setAttribute('x', vx + (dx / len) * off);
+  label.setAttribute('y', vy + (dy / len) * off + 5);
+  label.setAttribute('text-anchor', 'middle');
+}
+
+function formatLen(n) {
+  return Number.isInteger(n) ? String(n) : n.toFixed(2);
+}
+function formatAngle(deg) {
+  return deg.toFixed(1) + '°';
+}
+
+function drawSegmentAndTriangle(a, b) {
+  clearOverlay();
+  const { sx, sy } = transform;
+  const ax = sx(a.x), ay = sy(a.y);
+  const bx = sx(b.x), by = sy(b.y);
+
+  const dxMath = b.x - a.x;
+  const dyMath = b.y - a.y;
+  const hypLen = Math.hypot(dxMath, dyMath);
+
+  const illegal = checkLegality(a, b);
+  const stroke = illegal ? '#c62828' : '#333';
+  const fill = illegal ? 'rgba(198, 40, 40, 0.12)' : 'rgba(21, 101, 192, 0.10)';
+
+  if (dxMath === 0 || dyMath === 0) {
+    el('line', {
+      x1: ax, y1: ay, x2: bx, y2: by,
+      stroke, 'stroke-width': 2
+    }, overlayGroup);
+    drawEdgeLabel(ax, ay, bx, by, formatLen(hypLen), { x: (ax + bx) / 2, y: (ay + by) / 2 });
+    renderTutorial(a, b);
+    return;
+  }
+
+  // Right angle vertex C at (b.x, a.y)
+  const cx = sx(b.x), cy = sy(a.y);
+
+  el('path', {
+    d: `M ${ax} ${ay} L ${cx} ${cy} L ${bx} ${by} Z`,
+    fill, stroke, 'stroke-width': 2
+  }, overlayGroup);
+
+  drawRightAngleMarker(cx, cy, ax, by);
+
+  const horizLen = Math.abs(dxMath);
+  const vertLen  = Math.abs(dyMath);
+
+  // Edge labels — placed on the side opposite the third vertex
+  drawEdgeLabel(ax, ay, cx, cy, formatLen(horizLen), { x: bx, y: by });
+  drawEdgeLabel(cx, cy, bx, by, formatLen(vertLen),  { x: ax, y: ay });
+  drawEdgeLabel(ax, ay, bx, by, formatLen(hypLen),   { x: cx, y: cy });
+
+  // Angles in math coords — atan2 of the opposite leg over adjacent leg
+  const angleA = Math.atan2(vertLen, horizLen) * 180 / Math.PI;
+  const angleB = 90 - angleA;
+
+  // Centroid in screen coords for inward offset direction
+  const gx = (ax + bx + cx) / 3;
+  const gy = (ay + by + cy) / 3;
+  drawAngleLabel(ax, ay, gx, gy, formatAngle(angleA));
+  drawAngleLabel(bx, by, gx, gy, formatAngle(angleB));
+
+  // Move A's and B's point labels to the outside of the triangle so they
+  // don't overlap the angle labels. Also handle a label that happens to sit
+  // at the right-angle vertex.
+  repositionLabel(points.indexOf(a), ax, ay, gx, gy);
+  repositionLabel(points.indexOf(b), bx, by, gx, gy);
+  const cIdx = points.findIndex(p => p.x === b.x && p.y === a.y);
+  if (cIdx >= 0) repositionLabel(cIdx, cx, cy, gx, gy);
+
+  renderTutorial(a, b);
+  renderEnlargedTriangle(a, b);
+}
+
+function drawRightAngleMarker(cx, cy, ax, by) {
+  // ax tells us horizontal direction of the leg from C toward A
+  // by tells us vertical direction of the leg from C toward B
+  const sz = 10;
+  const hx = Math.sign(ax - cx);
+  const vy = Math.sign(by - cy);
+  el('path', {
+    d: `M ${cx + hx * sz} ${cy} L ${cx + hx * sz} ${cy + vy * sz} L ${cx} ${cy + vy * sz}`,
+    fill: 'none', stroke: '#333', 'stroke-width': 1.5
+  }, overlayGroup);
+}
+
+function drawEdgeLabel(x1, y1, x2, y2, text, opposite) {
+  const mx = (x1 + x2) / 2;
+  const my = (y1 + y2) / 2;
+  const dx = x2 - x1, dy = y2 - y1;
+  const len = Math.hypot(dx, dy) || 1;
+  let nx = -dy / len, ny = dx / len;
+  // flip perpendicular to face away from the opposite vertex
+  if (nx * (opposite.x - mx) + ny * (opposite.y - my) > 0) {
+    nx = -nx; ny = -ny;
+  }
+  const off = 14;
+  el('text', {
+    x: mx + nx * off,
+    y: my + ny * off + 4,
+    'text-anchor': 'middle',
+    class: 'edge-label'
+  }, overlayGroup).textContent = text;
+}
+
+function drawAngleLabel(vx, vy, gx, gy, text) {
+  const dx = gx - vx, dy = gy - vy;
+  const len = Math.hypot(dx, dy) || 1;
+  const off = 26;
+  el('text', {
+    x: vx + (dx / len) * off,
+    y: vy + (dy / len) * off + 4,
+    'text-anchor': 'middle',
+    class: 'angle-label'
+  }, overlayGroup).textContent = text;
+}
+
+function setMode(newMode) {
+  if (mode === newMode) return;
+  mode = newMode;
+
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.mode === newMode);
+  });
+
+  document.getElementById('hint').textContent = newMode === 'practice'
+    ? 'Click and drag from one point to another to draw a right triangle.'
+    : 'Click points in order to build a course: start → 8 flags → endpoint. Illegal connections are blocked.';
+
+  clearOverlay();
+
+  const coursePanel = document.getElementById('course-panel');
+  if (newMode === 'course') {
+    coursePanel.classList.add('active');
+    if (course.path.length === 0) {
+      courseReset();
+    } else {
+      renderCoursePath();
+    }
+  } else {
+    coursePanel.classList.remove('active');
+  }
+}
+
+function countFlagsInPath(path) {
+  return path.filter(i => points[i].type === 'flag').length;
+}
+
+function attemptCourseMove(targetIdx) {
+  if (course.hasEndpoint) {
+    courseMessage = 'The course is complete. Use Reset to start a new attempt.';
+    updateCoursePanel();
+    return;
+  }
+
+  const target = points[targetIdx];
+
+  if (course.path.length === 0) {
+    if (target.type !== 'start') {
+      courseMessage = 'Begin by clicking the start point.';
+      updateCoursePanel();
+      return;
+    }
+    course.path.push(targetIdx);
+    courseMessage = '';
+    renderCoursePath();
+    return;
+  }
+
+  const lastIdx = course.path[course.path.length - 1];
+  if (targetIdx === lastIdx) return;
+  if (course.path.includes(targetIdx)) {
+    courseMessage = `${target.label} has already been visited.`;
+    updateCoursePanel();
+    return;
+  }
+
+  const last = points[lastIdx];
+
+  if (target.type === 'start') {
+    courseMessage = "Can't return to the start.";
+    updateCoursePanel();
+    return;
+  }
+
+  if (checkLegality(last, target)) {
+    const reasons = [];
+    if (target.y - last.y < 0) reasons.push('sailing backward (Δy < 0)');
+    const elev = (target.x - last.x === 0)
+      ? 90
+      : Math.atan2(Math.abs(target.y - last.y), Math.abs(target.x - last.x)) * 180 / Math.PI;
+    if (elev > 80) reasons.push(`elevation ${elev.toFixed(1)}° exceeds the 80° limit`);
+    courseMessage = `Illegal heading: ${reasons.join(' and ')}.`;
+    updateCoursePanel();
+    return;
+  }
+
+  const heading = getHeading(last, target);
+  const rule = lookupSpeed(heading);
+  if (!rule) {
+    courseMessage = `No knots-table rule matches a heading of ${heading.elevation.toFixed(1)}° ${heading.quadrant}.`;
+    updateCoursePanel();
+    return;
+  }
+
+  const flagsSoFar = countFlagsInPath(course.path);
+
+  if (target.type === 'end') {
+    if (flagsSoFar !== 8) {
+      courseMessage = `You have ${flagsSoFar} flags — you need exactly 8 before reaching an endpoint.`;
+      updateCoursePanel();
+      return;
+    }
+    course.hasEndpoint = true;
+  } else if (target.type === 'flag') {
+    if (flagsSoFar >= 8) {
+      courseMessage = 'You already have 8 flags. Head to an endpoint.';
+      updateCoursePanel();
+      return;
+    }
+  }
+
+  course.path.push(targetIdx);
+  courseMessage = '';
+  renderCoursePath();
+}
+
+function clearOverlayElements() {
+  while (overlayGroup.firstChild) overlayGroup.removeChild(overlayGroup.firstChild);
+}
+
+function renderCoursePath() {
+  clearOverlayElements();
+
+  for (let i = 1; i < course.path.length; i++) {
+    const a = points[course.path[i - 1]];
+    const b = points[course.path[i]];
+    const ax = transform.sx(a.x), ay = transform.sy(a.y);
+    const bx = transform.sx(b.x), by = transform.sy(b.y);
+    el('line', {
+      x1: ax, y1: ay, x2: bx, y2: by,
+      stroke: '#1565c0', 'stroke-width': 2.5, 'stroke-linecap': 'round'
+    }, overlayGroup);
+    drawTravelArrow(overlayGroup, { x: ax, y: ay }, { x: bx, y: by });
+  }
+
+  let flagNum = 0;
+  for (let i = 0; i < course.path.length; i++) {
+    const p = points[course.path[i]];
+    if (p.type !== 'flag') continue;
+    flagNum++;
+    const px = transform.sx(p.x);
+    const py = transform.sy(p.y);
+    el('circle', {
+      cx: px - 12, cy: py + 14, r: 9,
+      fill: '#1565c0', stroke: '#fff', 'stroke-width': 1.5
+    }, overlayGroup);
+    el('text', {
+      x: px - 12, y: py + 18, 'text-anchor': 'middle',
+      fill: '#fff', 'font-size': '11px', 'font-weight': '700',
+      style: 'pointer-events: none'
+    }, overlayGroup).textContent = String(flagNum);
+  }
+
+  if (course.path.length > 0) {
+    const tip = points[course.path[course.path.length - 1]];
+    el('circle', {
+      cx: transform.sx(tip.x), cy: transform.sy(tip.y),
+      r: 11, fill: 'none', stroke: '#b8460e', 'stroke-width': 2.5,
+      style: 'pointer-events: none'
+    }, overlayGroup);
+  }
+
+  updateCoursePanel();
+}
+
+function updateCoursePanel() {
+  if (search) { updateSearchPanel(); return; }
+
+  const panel = document.getElementById('course-panel');
+  const flagsSoFar = countFlagsInPath(course.path);
+
+  let totalHours = 0;
+  let legsHtml = '';
+  for (let i = 1; i < course.path.length; i++) {
+    const a = points[course.path[i - 1]];
+    const b = points[course.path[i]];
+    const dist = Math.hypot(b.x - a.x, b.y - a.y);
+    const heading = getHeading(a, b);
+    const rule = lookupSpeed(heading);
+    const hours = rule ? dist / rule.knots : 0;
+    totalHours += hours;
+    legsHtml += `<li>${esc(a.label)} → ${esc(b.label)}: ${dist.toFixed(2)} nm @ ${rule ? rule.knots : '?'} kn → ${formatTime(hours)}</li>`;
+  }
+
+  let statusHtml = '';
+  if (course.hasEndpoint) {
+    statusHtml = `<div class="complete">Course complete! Total time: <b>${formatTime(totalHours)}</b></div>`;
+  } else if (course.path.length === 0) {
+    statusHtml = `<div class="status">Click the start point on the plot to begin.</div>`;
+  } else {
+    const remaining = 8 - flagsSoFar;
+    const last = points[course.path[course.path.length - 1]];
+    const next = remaining > 0
+      ? `Pick up ${remaining} more flag${remaining > 1 ? 's' : ''}.`
+      : 'Head to an endpoint.';
+    statusHtml = `<div class="status">At <b>${esc(last.label)}</b> — flags: <b>${flagsSoFar} / 8</b>. ${next}</div>`;
+  }
+
+  const msgHtml = courseMessage ? `<div class="message">${esc(courseMessage)}</div>` : '';
+
+  panel.innerHTML = `
+    <h2>Course</h2>
+    ${statusHtml}
+    ${msgHtml}
+    ${legsHtml ? `<h3>Legs</h3><ol class="legs">${legsHtml}</ol>` : ''}
+    ${course.path.length > 1 && !course.hasEndpoint ? `<p class="total">Running total: ${formatTime(totalHours)}</p>` : ''}
+    <div class="actions">
+      <button id="course-undo" ${course.path.length <= 1 ? 'disabled' : ''}>Undo last leg</button>
+      <button id="course-reset">Reset</button>
+    </div>
+    <div class="actions">
+      <button id="course-find" class="find-btn">⚡ Find fastest route</button>
+    </div>
+  `;
+
+  document.getElementById('course-undo').addEventListener('click', courseUndo);
+  document.getElementById('course-reset').addEventListener('click', courseReset);
+  document.getElementById('course-find').addEventListener('click', startSearch);
+}
+
+function courseUndo() {
+  if (course.path.length <= 1) return;
+  if (course.hasEndpoint) course.hasEndpoint = false;
+  course.path.pop();
+  courseMessage = '';
+  renderCoursePath();
+}
+
+function courseReset() {
+  course.hasEndpoint = false;
+  courseMessage = '';
+  const startIdx = points.findIndex(p => p.type === 'start');
+  course.path = startIdx >= 0 ? [startIdx] : [];
+  renderCoursePath();
+}
+
+// ---- Optimal-route search with animation ----
+
+function searchComputeCandidates(currentIdx, visited, flagsCollected) {
+  const current = points[currentIdx];
+  const cands = [];
+  for (let i = 0; i < points.length; i++) {
+    if (visited.has(i)) continue;
+    const p = points[i];
+    if (p.type === 'start') continue;
+    if (p.type === 'flag' && flagsCollected >= 8) continue;
+    if (p.type === 'end' && flagsCollected !== 8) continue;
+    if (checkLegality(current, p)) continue;
+    const rule = lookupSpeed(getHeading(current, p));
+    if (!rule) continue;
+    const dist = Math.hypot(p.x - current.x, p.y - current.y);
+    cands.push({ idx: i, legTime: dist / rule.knots });
+  }
+  cands.sort((a, b) => a.legTime - b.legTime);
+  return cands;
+}
+
+function startSearch() {
+  const startIdx = points.findIndex(p => p.type === 'start');
+  if (startIdx < 0) return;
+
+  search = {
+    stack: [],
+    visited: new Set([startIdx]),
+    currentPath: [startIdx],
+    bestPath: null,
+    bestTime: Infinity,
+    pathsExplored: 0,
+    nodesExpanded: 1,
+    active: true,
+    paused: false,
+    msPerStep: 120,
+    startTime: performance.now(),
+    endTime: null,
+    rafId: null,
+    lastPanelUpdate: 0,
+  };
+
+  search.stack.push({
+    currentIdx: startIdx,
+    candidates: searchComputeCandidates(startIdx, search.visited, 0),
+    nextIdx: 0,
+    flagsCollected: 0,
+    timeSoFar: 0,
+  });
+
+  updateSearchPanel();
+  renderSearchState();
+  scheduleNextSearchTick();
+}
+
+function scheduleNextSearchTick() {
+  if (!search || !search.active) return;
+  search.timerId = setTimeout(searchTick, search.msPerStep);
+}
+
+function searchTick() {
+  if (!search || !search.active) return;
+  if (search.paused) {
+    scheduleNextSearchTick();
+    return;
+  }
+
+  if (!stepSearch()) {
+    search.active = false;
+    search.endTime = performance.now();
+    renderSearchState();
+    updateSearchPanel();
+    return;
+  }
+
+  renderSearchState();
+  const now = performance.now();
+  if (now - search.lastPanelUpdate > 100) {
+    updateSearchStats();
+    search.lastPanelUpdate = now;
+  }
+  scheduleNextSearchTick();
+}
+
+function updateSearchStats() {
+  const info = document.querySelector('#course-panel .search-info');
+  if (!info || !search) return;
+  const elapsed = ((search.endTime || performance.now()) - search.startTime) / 1000;
+  const best = search.bestPath ? formatTime(search.bestTime) : '—';
+  info.innerHTML = `
+    <div>Paths explored: <b>${search.pathsExplored.toLocaleString()}</b></div>
+    <div>Nodes expanded: <b>${search.nodesExpanded.toLocaleString()}</b></div>
+    <div>Elapsed: <b>${elapsed.toFixed(2)} s</b></div>
+    <div>Best time so far: <b>${best}</b></div>
+  `;
+}
+
+function stepSearch() {
+  while (search.stack.length > 0) {
+    const frame = search.stack[search.stack.length - 1];
+
+    if (frame.nextIdx >= frame.candidates.length) {
+      const popped = search.stack.pop();
+      if (search.stack.length === 0) {
+        // Search complete
+        return false;
+      }
+      search.visited.delete(popped.currentIdx);
+      search.currentPath.pop();
+      continue;
+    }
+
+    const cand = frame.candidates[frame.nextIdx++];
+    const newTime = frame.timeSoFar + cand.legTime;
+
+    if (newTime >= search.bestTime) continue; // branch & bound
+
+    const next = points[cand.idx];
+    let newFlags = frame.flagsCollected;
+    if (next.type === 'flag') newFlags++;
+
+    if (next.type === 'end') {
+      search.pathsExplored++;
+      if (newFlags === 8 && newTime < search.bestTime) {
+        search.bestTime = newTime;
+        search.bestPath = [...search.currentPath, cand.idx];
+      }
+      continue;
+    }
+
+    search.visited.add(cand.idx);
+    search.currentPath.push(cand.idx);
+    search.stack.push({
+      currentIdx: cand.idx,
+      candidates: searchComputeCandidates(cand.idx, search.visited, newFlags),
+      nextIdx: 0,
+      flagsCollected: newFlags,
+      timeSoFar: newTime,
+    });
+    search.nodesExpanded++;
+    return true;
+  }
+  return false;
+}
+
+function renderSearchState() {
+  clearOverlayElements();
+
+  if (search.active) {
+    // While searching: only show the current exploration path (orange dashed)
+    if (search.currentPath && search.currentPath.length > 1) {
+      for (let i = 1; i < search.currentPath.length; i++) {
+        const a = points[search.currentPath[i - 1]];
+        const b = points[search.currentPath[i]];
+        el('line', {
+          x1: transform.sx(a.x), y1: transform.sy(a.y),
+          x2: transform.sx(b.x), y2: transform.sy(b.y),
+          stroke: '#f9a825', 'stroke-width': 1.8,
+          'stroke-dasharray': '4,3', opacity: 0.85,
+          style: 'pointer-events: none'
+        }, overlayGroup);
+      }
+      const tip = points[search.currentPath[search.currentPath.length - 1]];
+      el('circle', {
+        cx: transform.sx(tip.x), cy: transform.sy(tip.y),
+        r: 10, fill: 'none', stroke: '#f9a825', 'stroke-width': 2,
+        style: 'pointer-events: none'
+      }, overlayGroup);
+    }
+    return;
+  }
+
+  // Search finished: reveal the best path
+  if (!search.bestPath) return;
+  for (let i = 1; i < search.bestPath.length; i++) {
+    const a = points[search.bestPath[i - 1]];
+    const b = points[search.bestPath[i]];
+    el('line', {
+      x1: transform.sx(a.x), y1: transform.sy(a.y),
+      x2: transform.sx(b.x), y2: transform.sy(b.y),
+      stroke: '#1565c0', 'stroke-width': 3, 'stroke-linecap': 'round',
+      style: 'pointer-events: none'
+    }, overlayGroup);
+  }
+  let n = 0;
+  for (const idx of search.bestPath) {
+    const p = points[idx];
+    if (p.type !== 'flag') continue;
+    n++;
+    const px = transform.sx(p.x), py = transform.sy(p.y);
+    el('circle', {
+      cx: px - 12, cy: py + 14, r: 9,
+      fill: '#1565c0', stroke: '#fff', 'stroke-width': 1.5,
+      style: 'pointer-events: none'
+    }, overlayGroup);
+    el('text', {
+      x: px - 12, y: py + 18, 'text-anchor': 'middle',
+      fill: '#fff', 'font-size': '11px', 'font-weight': '700',
+      style: 'pointer-events: none'
+    }, overlayGroup).textContent = String(n);
+  }
+}
+
+function updateSearchPanel() {
+  const panel = document.getElementById('course-panel');
+  const elapsed = ((search.endTime || performance.now()) - search.startTime) / 1000;
+  const best = search.bestPath ? formatTime(search.bestTime) : '—';
+
+  let html = `
+    <h2>${search.active ? 'Searching…' : 'Search complete'}</h2>
+    <div class="search-info">
+      <div>Paths explored: <b>${search.pathsExplored.toLocaleString()}</b></div>
+      <div>Nodes expanded: <b>${search.nodesExpanded.toLocaleString()}</b></div>
+      <div>Elapsed: <b>${elapsed.toFixed(2)} s</b></div>
+      <div>Best time so far: <b>${best}</b></div>
+    </div>
+  `;
+
+  if (search.active) {
+    html += `
+      <span class="speed-label">Step delay: ${search.msPerStep} ms (lower = faster)</span>
+      <input type="range" id="speed-slider" min="0" max="1000" step="10" value="${search.msPerStep}" />
+      <div class="actions">
+        <button id="search-pause">${search.paused ? 'Resume' : 'Pause'}</button>
+        <button id="search-skip">Skip to result</button>
+        <button id="search-cancel">Cancel</button>
+      </div>
+    `;
+  } else if (search.bestPath) {
+    html += `
+      <div class="complete">Best route: <b>${formatTime(search.bestTime)}</b></div>
+      <h3>Route</h3>
+      <ol class="legs">${searchLegsHtml(search.bestPath)}</ol>
+      <div class="actions">
+        <button id="search-load">Load as course</button>
+        <button id="search-redo">Run again</button>
+        <button id="search-exit">Exit search</button>
+      </div>
+    `;
+  } else {
+    html += `
+      <div class="message">No legal 8-flag route was found.</div>
+      <div class="actions">
+        <button id="search-exit">Exit search</button>
+      </div>
+    `;
+  }
+
+  panel.innerHTML = html;
+
+  if (search.active) {
+    document.getElementById('speed-slider').addEventListener('input', e => {
+      search.msPerStep = +e.target.value;
+      const lbl = document.querySelector('#course-panel .speed-label');
+      if (lbl) lbl.textContent = `Step delay: ${search.msPerStep} ms (lower = faster)`;
+    });
+    document.getElementById('search-pause').addEventListener('click', () => {
+      search.paused = !search.paused;
+      updateSearchPanel();
+    });
+    document.getElementById('search-skip').addEventListener('click', skipSearchAnimation);
+    document.getElementById('search-cancel').addEventListener('click', cancelSearch);
+  } else {
+    if (search.bestPath) {
+      document.getElementById('search-load').addEventListener('click', loadSearchResult);
+      document.getElementById('search-redo').addEventListener('click', () => {
+        search = null;
+        startSearch();
+      });
+    }
+    document.getElementById('search-exit').addEventListener('click', exitSearch);
+  }
+}
+
+function searchLegsHtml(path) {
+  let html = '';
+  for (let i = 1; i < path.length; i++) {
+    const a = points[path[i - 1]];
+    const b = points[path[i]];
+    const d = Math.hypot(b.x - a.x, b.y - a.y);
+    const rule = lookupSpeed(getHeading(a, b));
+    const t = d / rule.knots;
+    html += `<li>${esc(a.label)} → ${esc(b.label)}: ${d.toFixed(2)} nm @ ${rule.knots} kn → ${formatTime(t)}</li>`;
+  }
+  return html;
+}
+
+function cancelScheduledTick() {
+  if (search && search.timerId) {
+    clearTimeout(search.timerId);
+    search.timerId = null;
+  }
+}
+
+function cancelSearch() {
+  cancelScheduledTick();
+  search = null;
+  renderCoursePath();
+}
+
+function exitSearch() {
+  cancelScheduledTick();
+  search = null;
+  renderCoursePath();
+}
+
+function loadSearchResult() {
+  if (!search || !search.bestPath) return;
+  course.path = [...search.bestPath];
+  course.hasEndpoint = points[course.path[course.path.length - 1]].type === 'end';
+  courseMessage = '';
+  cancelScheduledTick();
+  search = null;
+  renderCoursePath();
+}
+
+function skipSearchAnimation() {
+  if (!search) return;
+  cancelScheduledTick();
+  // Run the rest of the search synchronously
+  while (search.active && stepSearch()) {}
+  search.active = false;
+  search.endTime = performance.now();
+  renderSearchState();
+  updateSearchPanel();
+}
+
+fetch('points.csv')
+  .then(r => r.text())
+  .then(parseCSV)
+  .then(pts => {
+    render(pts);
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => setMode(btn.dataset.mode));
+    });
+  })
+  .catch(err => {
+    document.body.insertAdjacentHTML('beforeend',
+      `<p style="color:#c62828">Failed to load points.csv: ${err}. Serve this directory over HTTP (e.g. <code>python3 -m http.server</code>).</p>`);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+30 to 45 degrees northwest 27 knots
+46 to 89 degrees northwest 21 knots
+30 to 45 degrees northeast 18 knots
+46 to 89 degrees northeast 15 knots
+less than 30 degrees eastwardly or westwardly 7 knots
+
+a knot is 1 nautical mile per hour
+the units of the plot are in nautical miles
